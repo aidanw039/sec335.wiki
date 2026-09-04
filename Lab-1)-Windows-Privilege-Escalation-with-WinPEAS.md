@@ -1,0 +1,60 @@
+
+
+
+# Documenting the 10 vulnerabilities introduced with the winlocalprivescalation
+
+## Unquoted Service Path
+This vulnerability exploits how service executables paths are parsed. For a service, if an unquoted executable path is used when created, and in combination to using a path with spaces in it, the ability to hijack the service via that executable path is available. Due to how Windows processes the execution path of services, if its unquoted and contains spaces, it’l look for the first space and use everything left of it as the executable (appending .exe to the end of it), and everything else as arguments. For example, if the services path was set to `\Program Files\bad service 1\badservice.exe` , windows would first search for `\Program.exe` and use `Files\bad service 1\badservice.exe` as arguments. If Windows cant find or execute that, it'll go onto the next path, so in this example `\Program Files\bad.exe`
+To exploit this vulnerability, if any of the paths in the executable path are writable to, being able to place an executable that follows the name of that path could allow that executable to be ran in place of the intended service. In addition, if that service was intended to be ran with elevated privileges, that executable will be ran in place with elevated privileges, i.e, privilege escalation.
+- To fix this vulnerability, the best method is to enumerate all available services and determine if any are using unquoted paths (`wmic service get name,pathname,displayname,startmode | findstr /i auto)`. If any are using unquoted execution paths enclose them in double quotes.
+### References 
+https://isgovern.com/blog/how-to-fix-the-windows-unquoted-service-path-vulnerability/
+https://medium.com/@SumitVerma101/windows-privilege-escalation-part-1-unquoted-service-path-c7a011a8d8ae 
+## Always Install Elevated
+The always install elevated lpe method utilizes the `HKCU\software\policies\micosoft\windows\installer\AlwaysInstallElevated` and `HKLM\software\policies\micosoft\windows\installer\AlwaysInstallElevated` registry entries, which allows for any unprivileged users to run installers with elevated privileges. This can be exploited by utilizing  malicious .msi installers.
+- To fix, don't use/ remove the AlwaysInstallElevated registry entries.
+### References 
+https://github.com/nickvourd/Windows-Local-Privilege-Escalation-Cookbook/blob/master/Notes/AlwaysInstallElevated.md
+## Weak Service Permissions
+The weak service permission lpe method utilizes misconfigured permissions in service directories. If a service’s directory dacl’s are misconfigured and allow for writing, unprivileged users can overwrite the intended service image replacing it with an executable that would allow the users to run at the service level that the service uses.
+- To fix, ensure that services directories permissions only allow for writing or modification by administrators or whichever account is responsible for the service.
+### References
+https://github.com/nickvourd/Windows-Local-Privilege-Escalation-Cookbook/blob/master/Notes/WeakServicePermissions.md
+## Weak Registry Permissions
+Weak registry permissions is similar to the weak service permissions, where instead of weak permissions allowing for a user to replace a services intended executable, weak permissions on the registry for that service can allow for unauthorized users to modify the ImagePath of the service, redirecting to their own executable.
+To exploit, if the registry for a service is writable, a unprivilaged user can utilize a command like below to replace the executable, and re-run the service to open a elevated shell
+`reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\<bad service>" /t REG_EXPAND_SZ /v ImagePath /d "bad executable.exe" /f`
+
+- To fix, ensure that all registry permissions are restricted to privileged users
+### References
+https://github.com/nickvourd/Windows-Local-Privilege-Escalation-Cookbook/blob/master/Notes/WeakRegistryPermissions.md 
+## DLL Hijacking 
+DLL hijacking is the method of exploiting how some misconfigured / weak services may load their libraries (DLLs). If a service dynamically loads their libraries from a insecure path or without a fully qualified path, a unauthorized user can insert DLLs in areas that could allow for the DLL to be executed at a elevated privilege level.
+Example could be a service that loads its libraries from a library directory, and if that directory is writable, a user could put a DLL in an directory that gives priority over the intended library via windows DLL search order. Giving them a basic shell when run, allowing them to get a elevated shell whenever that service runs.
+- To mitigate, ensure that services load libraries from a secured directory, as well as using a fully qualified path for libraries to prevent hijacking from being lower in the DLL search order.
+### References
+https://support.microsoft.com/en-us/servicing/os/windows/2017/01/secure-loading-of-libraries-to-prevent-dll-preloading-attacks 
+## Missing Service Binary
+This lpe method is similar to the unsecure service/registry permissions, in which a misconfigured service that points to a non-existent executable. If that directory is writable, a user can just drop in their own executable that goes where the service’s intended executable would’ve gone.
+- Fixing would include ensuring that a services’ executable exists when created, and securing the service directory.
+## Writable PATH Directory
+Writable Path directory bypass uses how Windows uses the PATH variable to search for the executables to be used. When looking for an executable,  if a directory in the PATH has that executable, windows will use that program for execution, irregardless of the intended location of the actual executable. So if a directory on the PATH variable comes before some programs that are ran at a higher privilege level, and is writable, an attacker may be able to place a executable/library that will run in place of the correct executable/library. In addition, if a service is trying to load a non-existent library/program, it’ll try all available programs on the path, which could eventually load the malicious program.
+Exploitation example could be a service that tries loading a non-existent library like `wlanapi.dll` on windows server, and a user adds a RAT posing as wlanapi.dll in the writable directory on the path, allowing the RAT to be loaded via the service/program.
+- To fix, ensure that users cannot write to any directories in $PATH
+### References
+https://www.praetorian.com/blog/red-team-local-privilege-escalation-writable-system-path-privilege-escalation-part-1/ 
+## Startup Folder Permissions
+The Startup Folder Permissions lpe method can exploit the nature of the startup folder that gets ran whenever a user logs on. If the directory that stores these startup programs is stored has incorrect permissions (`C:\ProgramData\Microsoft\Windows\Start Menu\Programs\`), a user can add a program to the directory. Now anytime that a user logs on, the program can be executed, so if a administrator logs on, that program is ran with elevated permissions.
+- To fix, ensure that writing permissions on the startup folder is correctly set.
+### References
+https://github.com/nickvourd/Windows-Local-Privilege-Escalation-Cookbook/blob/master/Notes/LogonAutostartExecutionStartupFolder.md 
+## Unattend.xml With Permissions
+Unattend.xml or answer files are generally used during setup to automatically configure aspects of the deployment, such as the joining of domains, setting up the administrator account or other accounts. This unfortunately can include passwords stored as plaintext of those created accounts. 
+To exploit, a user can find the `unattend.xml` file used in deployment and just use the plaintext passwords to login.
+To Fix, have the `unattend.xml` delete itself after setup, or ensure that the `unattend.xml` is curated to use pre-hased passwords during setup so the plaintext version of the password is never given.
+### References
+https://www.immersivelabs.com/resources/blog/the-return-of-unattend-xml-revenge-of-the-cleartext-credentials 
+https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/update-windows-settings-and-scripts-create-your-own-answer-file-sxs?view=windows-11 
+## Scheduled Task - Scheduled Task
+The Scheduled Task lpe method is in the same vein as the other methods that rely on misconfiguration in windows services. If a task is created with elevated permissions, and uses a unquoted path variable, or its executable is in a writable directory, the same methods can be utilized to replace the intended program with a malicious program that runs at elevated privileges. 
+Fixes are the same as the other service based lpe’s, including ensuring that the executable path is fully quoted and write protected. 
