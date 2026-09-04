@@ -81,3 +81,16 @@ Fixes are the same as the other service based lpe’s, including ensuring that t
 
 # Re-Running WinPEAS and identifying introduced vulnurabilities.
 After Re-running WinPEAS after using the script to setup this lab, I captured all of the output into `second_run.txt`
+
+
+The following Screenshots/Entries show each of the vulnurabilities that WinPEAS identified after I setup the lab.
+--- 
+1. Unquoted Service Path: 
+<img width="497" height="234" alt="Screenshot 2026-09-04 at 11 54 45 AM" src="https://github.com/user-attachments/assets/4fea1ec5-5d70-46ac-b060-350e23d30291" />
+
+2. AlwaysInstallElevated
+
+<img width="806" height="133" alt="Screenshot 2026-09-04 at 11 56 41 AM" src="https://github.com/user-attachments/assets/d51d46e8-b036-4366-a551-213dbd9e5be6" />
+
+
+
