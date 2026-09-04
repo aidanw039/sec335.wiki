@@ -77,3 +77,7 @@ https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/update-wi
 ## Scheduled Task - Scheduled Task
 The Scheduled Task lpe method is in the same vein as the other methods that rely on misconfiguration in windows services. If a task is created with elevated permissions, and uses a unquoted path variable, or its executable is in a writable directory, the same methods can be utilized to replace the intended program with a malicious program that runs at elevated privileges. 
 Fixes are the same as the other service based lpe’s, including ensuring that the executable path is fully quoted and write protected. 
+
+
+# Re-Running WinPEAS and identifying introduced vulnurabilities.
+After Re-running WinPEAS after using the script to setup this lab, I captured all of the output into `second_run.txt`
