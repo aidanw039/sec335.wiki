@@ -1,5 +1,24 @@
+# Setting Up WinPEAS on the host VM
 
+Setting up WinPEAS to enumerate any possible privilege escalation paths required for me to first download the script used [found here](https://github.com/peass-ng/PEASS-ng/releases/tag/20260901-a029e205). Because I was intending to use the winPEAS.ps1 script for this, I had to download the whole repository, as it's not on the releases as an included asset. Naturally, windows defender immediately flagged that the repository was malicious, so i ended up having to go into windows defender, looking at its threat history, and reverting the removal of the assets used.
 
+Verifying that the repository that I downloaded was authentic, I checked to see what the hash of the .ps1 from the repository was from the release that i used. In this case, unfortunately, the repository didn't have any method to verify downloads against what was in the repository. Regardless, I verified that the download was correct by downloading the file on both the target vm and the kali box, and ensuring that the hashes were the same. Whilst this shows that downloads are the same across platforms, it doesn't verify its authenticity against the repo. The SHA256 of the Winpeas.ps1 was 20122BF2BB2EC53BF6D5B83D55BC8AAD23EEDA3C78C8223BE3805566AEA5CB42.
+
+To run WinPEAS, I had to ensure that I changed my localexecution policy to bypass for the current user to run this script, as well as capturing all outputs to compare against later down the line.  In all, I ran the following command to run winpeas:
+```
+Set-ExecutionPolicy Bypass CurrentUser
+.\winpeas.ps1 *> inital_run.txt
+```
+Unfortunately, as has been documented with others in class, the limited resources available to the VM made winpeas eventually freeze up. So after about ~15-20m I closed out winpeas. The biggest factors that affect this process was the overall size of the VM, and how much resources that it had access to.  
+To interpret Winpeas output, I refered to the initial banner that winpeas produces when ran. 
+
+<img width="1291" height="968" alt="image" src="https://github.com/user-attachments/assets/1a63200c-dd3e-4f16-83b5-7f9611f5aab6" />
+
+So: 
+- Red Text indicates misconfiguration or special permissions over an object
+- Green Text indicates correct configurations
+- (Dark) Blue texts indicates the titles of any tests ran
+- Yellow Text links to references / resources.
 
 # Documenting the 10 vulnerabilities introduced with the winlocalprivescalation
 
