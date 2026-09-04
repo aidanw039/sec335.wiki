@@ -84,13 +84,66 @@ After Re-running WinPEAS after using the script to setup this lab, I captured al
 
 
 The following Screenshots/Entries show each of the vulnurabilities that WinPEAS identified after I setup the lab.
---- 
+***
+
 1. Unquoted Service Path: 
-<img width="497" height="234" alt="Screenshot 2026-09-04 at 11 54 45 AM" src="https://github.com/user-attachments/assets/4fea1ec5-5d70-46ac-b060-350e23d30291" />
+ <img width="497" height="234" alt="Screenshot 2026-09-04 at 11 54 45 AM" src="https://github.com/user-attachments/assets/4fea1ec5-5d70-46ac-b060-350e23d30291" />
+
+***
 
 2. AlwaysInstallElevated
+ <img width="806" height="133" alt="Screenshot 2026-09-04 at 11 56 41 AM" src="https://github.com/user-attachments/assets/d51d46e8-b036-4366-a551-213dbd9e5be6" />
 
-<img width="806" height="133" alt="Screenshot 2026-09-04 at 11 56 41 AM" src="https://github.com/user-attachments/assets/d51d46e8-b036-4366-a551-213dbd9e5be6" />
+***
+
+3. Weak Service Permissions
+<img width="806" height="133" alt="Screenshot 2026-09-04 at 12 09 41 PM" src="https://github.com/user-attachments/assets/0c4337dc-2e33-444d-9adc-2d56f29316cf" />
+
+***
+
+4. Weak Registry Permissions
+
+<img width="806" height="133" alt="Screenshot 2026-09-04 at 12 12 12 PM" src="https://github.com/user-attachments/assets/e6795798-a2a0-4115-9de3-cdc37fd5c5ee" />
+
+***
+
+5. DLL Hijacking
+
+<img width="806" height="133" alt="Screenshot 2026-09-04 at 12 13 09 PM" src="https://github.com/user-attachments/assets/2aaecb1e-6329-4fe0-838b-aafdc0e54441" />
+
+***
+
+
+6. Missing Service Binary
+
+**Note: No direct log in WinPEAS mentioning the binary is missing, might be due to process froze before doing a test for this!**
+
+<img width="806" height="133" alt="Screenshot 2026-09-04 at 12 14 03 PM" src="https://github.com/user-attachments/assets/be670e2f-377a-46cb-ba73-35936122bd60" />
+<img width="806" height="86" alt="Screenshot 2026-09-04 at 12 14 32 PM" src="https://github.com/user-attachments/assets/5d7f3abf-7757-46ee-8e45-8eda003c8b5b" />
+
+***
+
+7. Writable PATH Directory
+
+**Note: No direct log in WinPEAS mentioning the writable PATH directory, might be due to the process freezing before doing a test for this!** 
+*** 
+
+8. Startup Folder Permissions
+
+<img width="870" height="86" alt="image" src="https://github.com/user-attachments/assets/9cf38d5f-7fed-46b8-8714-32cfebbedae6" />
+
+
+*** 
+
+9. Unattend.xml with credentials
+
+**Note: No direct log in WinPEAS finding credentials in unattend.xml, might be due to the process freezing before doing a test for this!** 
+***
+
+10. Misconfigured Scheduled Task
+
+**Note: No direct log in WinPEAS regarding the misconfigured Scheduled task, might be due to the process freezing before doing a test for this!** 
+***
 
 
 
