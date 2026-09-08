@@ -164,3 +164,20 @@ exploit -j
 ```
 
 
+# Exploiting 
+
+## Exploit #1, using unquoted paths 
+[Videos were to big, link here](https://drive.google.com/file/d/1z0ijQDifXlP5hJhtJIWCB2f2_GLFxVn8/view?usp=sharing)
+
+## Exploit #2, using misconfigured permissions 
+**Note:** Was not shown in video, but after exploit 1, I did remove the C:\Program Files\Vulnurable Service\Vulnurable.exe for the next lpe.
+Exploit screen_recording p1: [Videos were to big, link here](https://drive.google.com/file/d/1H8d787wpGx18UAsBb05eT4lU-wCVJILu/view?usp=sharing)
+Exploit screen recording p2 [Videos were to big, link here](https://drive.google.com/file/d/1vxT66v9Fy73S_5bEiwkY-rIe-xpcj4rX/view?usp=sharing)
+
+## Exploit #3, using misconfigured registry permissions
+[Videos to big, linked here](https://drive.google.com/file/d/1kcFyPa6KavX_rOvpJIAfHie-xEL5Eyq5/view?usp=sharing)
+
+
+
+
+
