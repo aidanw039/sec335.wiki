@@ -8,7 +8,9 @@ Why is the "AutoOpen" macro name significant?
 - The AutoOpen macro name reserved by Office to run specific macros on document open, which can allow for a seemingly innocuous document to be opened by a user to run code arbitrarily. 
 
 What defensive measures can organizations implement to block macro-based attacks?
-Biggest measure that organizations can implement is to force a restrictive trust level in Office. Policies can force office documents to only allow for predefined/signed macros, or even more restrictively, disable the usage of all macros. (Reference)[https://support.microsoft.com/en-us/office/vba/enable-or-disable-macros-in-microsoft-365-files]
+Biggest measure that organizations can implement is to force a restrictive trust level in Office. Policies can force office documents to only allow for predefined/signed macros, or even more restrictively, disable the usage of all macros. [Reference](https://support.microsoft.com/en-us/office/vba/enable-or-disable-macros-in-microsoft-365-files)
+
+# Backdooring an executable
 
 
 
