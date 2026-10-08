@@ -56,4 +56,6 @@ To decompress on the C2 after exfil, I first ensure the hashes match and then ex
 
 
 # Phase 4: Local Privilege Escalation
+ exploit/windows/local/bypassuac_sluihijack
+
 # Phase 5: Log Analysis & Detection Evasion Review 
