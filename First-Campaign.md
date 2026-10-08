@@ -22,6 +22,7 @@ From the provided captured output of `sessions`, the following information is gi
 | enum_devices | `run post/windows/gather/enum_devices` | gives me information about the target device | <img width="1115" height="80" alt="image" src="https://github.com/user-attachments/assets/68df3370-446e-410c-9f9a-27a3b92f5980" /> |
 | gather_env | `run post/multi/gather/env` | lists the current enviroment variables for current user |  <img width="1115" height="528" alt="image" src="https://github.com/user-attachments/assets/509219f0-d6cf-4df3-8fb7-1c007c7b5561" /> |
 | enum_hostfile | ` run post/windows/gather/enum_hostfile` | get current contents of hostfile |  <img width="1115" height="63" alt="image" src="https://github.com/user-attachments/assets/ef728232-875d-4cdd-85bc-503710050f03" /> |
+| local_exploit_suggester | `post/multi/recon/local_exploit_suggester` | suggests possible exploits |  <img width="1347" height="928" alt="image" src="https://github.com/user-attachments/assets/04cb012f-a090-4847-93f1-82ee85c3b74c" /> |
 
 ## Enumeration Script 
 The enumeration script that I used gathers the following:
@@ -56,6 +57,20 @@ To decompress on the C2 after exfil, I first ensure the hashes match and then ex
 
 
 # Phase 4: Local Privilege Escalation
- exploit/windows/local/bypassuac_sluihijack
+Based off of the enumeration of possible exploitation by using the `post/multi/recon/local_exploit_suggester` metasploit module, I decided to use the `exploit/windows/local/bypassuac_sluihijack` module to exploit and attempt privilege escalation.
+## Bypass UAC Slui hijack
+The LPE vulnurability that I used exploits the slui.exe utility, and how it's an auto-elevating utility. slui.exe is the Windows Software Licencing User Interface, and is used to help with the proper licensing of Windows. Due to how the utility works, it reads the `HKCU\Software\Classes\exefile\shell\open` registry entry to execute at a higher level. Registry permissions will allow for users to access/modify the HKEY_CURRENT_USER hive, which means that a malicious actor can modify the HKCU\Software\Classes\exefile\shell\open entry to something like cmd.exe to spawn a new terminal with elevated permissions. Within my instance, instead of spawning a basic cli, I have the registry open a new reverse shell that connects back to my C2 server. From there, it spawns a shell of the current user with some elevated permissions (critically SeImpersonatePrivilege). Using metasploit, I can then utilize the builtin getsystem module to attempt to gain a shell running as SYSTEM. To elevate, metasploit uses creates a pipe and waits for a system service to  attach itself to it, and use the NamedPipeClientImpersonation to give the pipe (our shell) a duplicatable token of the client who connects to it (SYSTEM). Then, we are able to spawn a new process using that duplicated token, which requires the SeImpersonatePrivilege privilege. 
+### Flowchart of execution:
+<img width="1706" height="1353" alt="Untitled drawing(1)" src="https://github.com/user-attachments/assets/3c819e7d-b7d3-430c-bdef-fd3cb02f62b4" />
 
+### Proof of System access:
+<img width="1347" height="564" alt="image" src="https://github.com/user-attachments/assets/7147e92a-902f-4962-a26b-a3ddb76cb956" />
+ 
 # Phase 5: Log Analysis & Detection Evasion Review 
+Unfortunately do to time constraints and possibly missed instructions, sysmon was not installed or active during the campaign, therefore, no logs were available to be analyzed. However, going off of what is known about my method of LPE, the most likely executions that were detectable was the execution of slui.exe, the modification of the registry, and subsequent spawning of the reverse shell from slui.exe. This comes from the fact that the slui bypass method is well documented and was patched in later versions of windows. 
+
+
+# Reccomendations:
+1. Implement stronger MSOffice execution policies to limit macro execution.
+2. Enable / Increase logging capabilities to allow for detection
+3. Update UAC to prevent bypass via the slui.exe method.
